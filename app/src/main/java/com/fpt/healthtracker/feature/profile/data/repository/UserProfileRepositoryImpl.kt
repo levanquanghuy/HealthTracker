@@ -17,5 +17,4 @@ class UserProfileRepositoryImpl @Inject constructor(
 
     override suspend fun saveProfile(profile: UserProfile) =
         dao.save(profile.toEntity())
-
 }

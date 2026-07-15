@@ -27,18 +27,48 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fpt.healthtracker.feature.profile.domain.model.Gender
 
 @Composable
-@Preview(showBackground = true, showSystemUi = true)
-fun OnboardingScreen() {
+fun OnboardingScreenRoute(
+    viewModel: OnboardingViewModel = hiltViewModel(),
+    onProfileSaved: () -> Unit
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                OnboardingEffect.ProfileSaved -> onProfileSaved()
+            }
+        }
+    }
+
+    OnboardingScreen(
+        state = state,
+        onEvent = viewModel::onEvent
+    )
+}
+
+@Composable
+fun OnboardingScreen(
+    state: OnboardingUiState,
+    onEvent: (OnboardingUiEvent) -> Unit
+) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -66,8 +96,10 @@ fun OnboardingScreen() {
                 Spacer(modifier = Modifier.height(20.dp))
                 OutlinedTextField(
                     modifier = Modifier.fillMaxWidth(),
-                    value = "",
-                    onValueChange = {},
+                    value = state.fullName,
+                    onValueChange = {
+                        onEvent(OnboardingUiEvent.FullNameChanged(it))
+                    },
                     label = {
                         Text("Họ và tên")
                     },
@@ -78,11 +110,16 @@ fun OnboardingScreen() {
                 Spacer(modifier = Modifier.height(10.dp))
                 OutlinedTextField(
                     modifier = Modifier.fillMaxWidth(),
-                    value = "",
-                    onValueChange = {},
+                    value = state.birthDate,
+                    onValueChange = {
+                        onEvent(OnboardingUiEvent.BirthDateChanged(it))
+                    },
                     label = {
                         Text("Ngày sinh")
-                    }
+                    },
+                    placeholder = {
+                        Text("dd/MM/yyyy")
+                    },
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 Text("Giới tính")
@@ -91,39 +128,25 @@ fun OnboardingScreen() {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .height(50.dp)
-                            .weight(1f)
-                            .border(1.dp, Color.Black, shape = RoundedCornerShape(20.dp))
-                            .clickable(onClick = {}),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Male,
-                            contentDescription = null
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text("Nam")
-                    }
+                    GenderOption(
+                        modifier = Modifier.weight(1f),
+                        text = "Nam",
+                        icon = Icons.Default.Male,
+                        selected = state.gender == Gender.MALE,
+                        onClick = {
+                            onEvent(OnboardingUiEvent.GenderChanged(Gender.MALE))
+                        }
+                    )
                     Spacer(modifier = Modifier.width(10.dp))
-                    Row(
-                        modifier = Modifier
-                            .height(50.dp)
-                            .weight(1f)
-                            .border(1.dp, Color.Black, shape = RoundedCornerShape(20.dp))
-                            .clickable(onClick = {}),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Female,
-                            contentDescription = null
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text("Nữ")
-                    }
+                    GenderOption(
+                        modifier = Modifier.weight(1f),
+                        text = "Nữ",
+                        icon = Icons.Default.Male,
+                        selected = state.gender == Gender.FEMALE,
+                        onClick = {
+                            onEvent(OnboardingUiEvent.GenderChanged(Gender.FEMALE))
+                        }
+                    )
                 }
                 Spacer(modifier = Modifier.height(10.dp))
                 Row() {
@@ -131,8 +154,10 @@ fun OnboardingScreen() {
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f),
-                        value = "",
-                        onValueChange = {},
+                        value = state.weight,
+                        onValueChange = {
+                            onEvent(OnboardingUiEvent.WeightChanged(it))
+                        },
                         label = {
                             Text("Chiều cao", fontSize = 15.sp)
                         },
@@ -143,8 +168,10 @@ fun OnboardingScreen() {
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f),
-                        value = "",
-                        onValueChange = {},
+                        value = state.height,
+                        onValueChange = {
+                            onEvent(OnboardingUiEvent.HeightChanged(it))
+                        },
                         label = {
                             Text("Cân nặng", fontSize = 15.sp)
                         },
@@ -152,9 +179,22 @@ fun OnboardingScreen() {
                     )
 
                 }
+
+                state.errorMessage?.let { message ->
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = message,
+                        color = Color.Red,
+                        fontSize = 14.sp
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(20.dp))
                 ElevatedButton(
-                    onClick = {},
+                    onClick = {
+                        onEvent(OnboardingUiEvent.SaveClicked)
+                    },
+                    enabled = !state.isSaving,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Lưu hồ sơ")
@@ -168,4 +208,51 @@ fun OnboardingScreen() {
             }
         }
     }
+}
+
+@Composable
+fun GenderOption(
+    modifier: Modifier,
+    text: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val borderColor = if (selected) {
+        Color(0xFF006B5F)
+    } else {
+        Color.Black
+    }
+
+    val contentColor = if (selected) {
+        Color(0xFF006B5F)
+    } else {
+        Color.Black
+    }
+
+    Row(
+        modifier = modifier
+            .height(50.dp)
+            .border(1.dp, borderColor, shape = RoundedCornerShape(20.dp))
+            .clickable(onClick = onClick),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = contentColor
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(text, color = contentColor)
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+private fun OnboardingScreenPreview() {
+    OnboardingScreen(
+        state = OnboardingUiState(),
+        onEvent = {}
+    )
 }
