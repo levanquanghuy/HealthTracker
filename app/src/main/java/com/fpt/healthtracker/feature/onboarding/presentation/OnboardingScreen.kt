@@ -36,12 +36,14 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fpt.healthtracker.feature.profile.domain.model.Gender
+import com.fpt.healthtracker.R
 
 @Composable
 fun OnboardingScreenRoute(
@@ -90,9 +92,9 @@ fun OnboardingScreen(
             Column(
                 modifier = Modifier.padding(20.dp)
             ) {
-                Text("Thiết lập hồ sơ sức khỏe", fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.onboarding_title), fontSize = 25.sp, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(20.dp))
-                Text("Hãy cung cấp một số thông tin cơ bản để chúng tôi có thể cá nhân hóa trải nghiệm của bạn.")
+                Text(stringResource(R.string.onboarding_description))
                 Spacer(modifier = Modifier.height(20.dp))
                 OutlinedTextField(
                     modifier = Modifier.fillMaxWidth(),
@@ -101,7 +103,7 @@ fun OnboardingScreen(
                         onEvent(OnboardingUiEvent.FullNameChanged(it))
                     },
                     label = {
-                        Text("Họ và tên")
+                        Text(stringResource(R.string.full_name))
                     },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = Color(0xFF006B5F)
@@ -115,14 +117,14 @@ fun OnboardingScreen(
                         onEvent(OnboardingUiEvent.BirthDateChanged(it))
                     },
                     label = {
-                        Text("Ngày sinh")
+                        Text(stringResource(R.string.birth_date))
                     },
                     placeholder = {
-                        Text("dd/MM/yyyy")
+                        Text(stringResource(R.string.birth_date_hint))
                     },
                 )
                 Spacer(modifier = Modifier.height(10.dp))
-                Text("Giới tính")
+                Text(stringResource(R.string.gender))
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Row(
@@ -130,7 +132,7 @@ fun OnboardingScreen(
                 ) {
                     GenderOption(
                         modifier = Modifier.weight(1f),
-                        text = "Nam",
+                        text = stringResource(R.string.gender_male),
                         icon = Icons.Default.Male,
                         selected = state.gender == Gender.MALE,
                         onClick = {
@@ -140,7 +142,7 @@ fun OnboardingScreen(
                     Spacer(modifier = Modifier.width(10.dp))
                     GenderOption(
                         modifier = Modifier.weight(1f),
-                        text = "Nữ",
+                        text = stringResource(R.string.gender_female),
                         icon = Icons.Default.Male,
                         selected = state.gender == Gender.FEMALE,
                         onClick = {
@@ -159,9 +161,9 @@ fun OnboardingScreen(
                             onEvent(OnboardingUiEvent.WeightChanged(it))
                         },
                         label = {
-                            Text("Chiều cao", fontSize = 15.sp)
+                            Text(stringResource(R.string.height), fontSize = 15.sp)
                         },
-                        trailingIcon = { Text("cm", fontWeight = FontWeight.Bold) }
+                        trailingIcon = { Text(stringResource(R.string.unit_centimeter), fontWeight = FontWeight.Bold) }
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     OutlinedTextField(
@@ -173,17 +175,17 @@ fun OnboardingScreen(
                             onEvent(OnboardingUiEvent.HeightChanged(it))
                         },
                         label = {
-                            Text("Cân nặng", fontSize = 15.sp)
+                            Text(stringResource(R.string.weight), fontSize = 15.sp)
                         },
-                        trailingIcon = { Text("kg", fontWeight = FontWeight.Bold) }
+                        trailingIcon = { Text(stringResource(R.string.unit_kilogram), fontWeight = FontWeight.Bold) }
                     )
 
                 }
 
-                state.errorMessage?.let { message ->
+                state.errorMessageRes?.let { messageRes ->
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        text = message,
+                        text = stringResource(messageRes),
                         color = Color.Red,
                         fontSize = 14.sp
                     )
@@ -197,7 +199,7 @@ fun OnboardingScreen(
                     enabled = !state.isSaving,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Lưu hồ sơ")
+                    Text(stringResource(R.string.save_profile))
                     Spacer(modifier = Modifier.width(7.dp))
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,

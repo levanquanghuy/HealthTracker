@@ -1,3 +1,65 @@
 <resources>
     <string name="app_name">HealthTracker</string>
+
+    <string name="dashboard_title">Dashboard</string>
+    <string name="nav_home">Trang chủ</string>
+    <string name="nav_meals">Bữa ăn</string>
+
+    <string name="onboarding_title">Thiết lập hồ sơ sức khỏe</string>
+    <string name="onboarding_description">Hãy cung cấp một số thông tin cơ bản để chúng tôi có thể cá nhân hóa trải nghiệm của bạn.</string>
+    <string name="full_name">Họ và tên</string>
+    <string name="birth_date">Ngày sinh</string>
+    <string name="birth_date_hint">dd/MM/yyyy</string>
+    <string name="gender">Giới tính</string>
+    <string name="gender_male">Nam</string>
+    <string name="gender_female">Nữ</string>
+    <string name="height">Chiều cao</string>
+    <string name="weight">Cân nặng</string>
+    <string name="unit_centimeter">cm</string>
+    <string name="unit_kilogram">kg</string>
+    <string name="save_profile">Lưu hồ sơ</string>
+    <string name="error_invalid_profile">Vui lòng nhập đầy đủ và đúng định dạng</string>
+    <string name="error_save_profile">Không thể lưu hồ sơ</string>
+
+    <string name="meal_breakfast">Bữa sáng</string>
+    <string name="meal_lunch">Bữa trưa</string>
+    <string name="meal_dinner">Bữa tối</string>
+    <string name="meal_snack">Bữa phụ</string>
+    <string name="daily_total_calories">Tổng ngày: %1$d kcal</string>
+    <string name="calories">%1$d kcal</string>
+    <string name="serving_quantity">%1$s %2$s</string>
+    <string name="no_food_entries">Chưa có món ăn</string>
+    <string name="add_food">Thêm món ăn</string>
+    <string name="delete_food">Xóa %1$s</string>
+    <string name="previous_day">Ngày trước</string>
+    <string name="next_day">Ngày sau</string>
+    <string name="today">Hôm nay</string>
+
+    <string name="back">Quay lại</string>
+    <string name="meal_and_date">%1$s • %2$s</string>
+    <string name="search_food">Tìm món ăn</string>
+    <string name="search_food_hint">Ví dụ: cơm, phở, trứng…</string>
+    <string name="custom_food">Tự nhập món ăn</string>
+    <string name="food_list">Danh sách món ăn</string>
+    <string name="empty_food_list">Chưa có món ăn trong danh sách</string>
+    <string name="food_not_found">Không tìm thấy món “%1$s”</string>
+    <string name="selected">Đã chọn</string>
+    <string name="select_food_prompt">Chọn một món ăn để nhập số lượng</string>
+    <string name="quantity">Số lượng</string>
+    <string name="estimated_calories">Ước tính: %1$d kcal</string>
+    <string name="add_to_diary">Thêm vào nhật ký</string>
+    <string name="food_name">Tên món</string>
+    <string name="serving_size">Khẩu phần</string>
+    <string name="serving_unit">Đơn vị</string>
+    <string name="serving_unit_hint">g, ml…</string>
+    <string name="calories_per_serving">Calo theo khẩu phần</string>
+    <string name="unit_kcal">kcal</string>
+    <string name="save_food">Lưu món</string>
+    <string name="cancel">Hủy</string>
+    <string name="error_load_foods">Không thể tải danh sách món ăn</string>
+    <string name="error_select_food">Vui lòng chọn một món ăn</string>
+    <string name="error_invalid_quantity">Số lượng phải lớn hơn 0</string>
+    <string name="error_add_food">Không thể thêm món vào nhật ký</string>
+    <string name="error_invalid_custom_food">Vui lòng nhập đúng thông tin món ăn</string>
+    <string name="error_save_custom_food">Không thể lưu món ăn tự nhập</string>
 </resources>

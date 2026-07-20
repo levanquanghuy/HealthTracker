@@ -1,5 +1,6 @@
 package com.fpt.healthtracker.feature.onboarding.presentation
 
+import androidx.annotation.StringRes
 import com.fpt.healthtracker.feature.profile.domain.model.Gender
 
 data class OnboardingUiState(
@@ -9,5 +10,5 @@ data class OnboardingUiState(
     val height: String = "",
     val weight: String = "",
     val isSaving: Boolean = false,
-    val errorMessage: String? = null
+    @param:StringRes val errorMessageRes: Int? = null
 )

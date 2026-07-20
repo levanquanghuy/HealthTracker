@@ -2,6 +2,7 @@ package com.fpt.healthtracker.feature.onboarding.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fpt.healthtracker.R
 import com.fpt.healthtracker.feature.profile.domain.model.UserProfile
 import com.fpt.healthtracker.feature.profile.domain.usecase.SaveUserProfileUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -76,7 +77,7 @@ class OnboardingViewModel @Inject constructor(
             weight == null
         ) {
             update {
-                copy(errorMessage = "Vui lòng nhập đầy đủ và đúng định dạng")
+                copy(errorMessageRes = R.string.error_invalid_profile)
             }
             return
         }
@@ -90,7 +91,7 @@ class OnboardingViewModel @Inject constructor(
         )
 
         viewModelScope.launch {
-            update { copy(isSaving = true, errorMessage = null) }
+            update { copy(isSaving = true, errorMessageRes = null) }
 
             runCatching {
                 saveUserProfile.invoke(profile)
@@ -101,7 +102,7 @@ class OnboardingViewModel @Inject constructor(
                 update {
                     copy(
                         isSaving = false,
-                        errorMessage = "Không thể lưu hồ sơ"
+                        errorMessageRes = R.string.error_save_profile
                     )
                 }
             }
