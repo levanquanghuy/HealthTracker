@@ -15,6 +15,9 @@ class UserProfileRepositoryImpl @Inject constructor(
     override fun observeProfile(): Flow<UserProfile> =
         dao.observeProfile().map { entity -> entity.toDomain() }
 
+    override fun observeProfileExists(): Flow<Boolean> =
+        dao.observeProfileExists()
+
     override suspend fun saveProfile(profile: UserProfile) =
         dao.save(profile.toEntity())
 }

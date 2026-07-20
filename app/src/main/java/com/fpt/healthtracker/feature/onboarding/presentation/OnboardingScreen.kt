@@ -143,7 +143,7 @@ fun OnboardingScreen(
                     GenderOption(
                         modifier = Modifier.weight(1f),
                         text = stringResource(R.string.gender_female),
-                        icon = Icons.Default.Male,
+                        icon = Icons.Default.Female,
                         selected = state.gender == Gender.FEMALE,
                         onClick = {
                             onEvent(OnboardingUiEvent.GenderChanged(Gender.FEMALE))
@@ -156,9 +156,9 @@ fun OnboardingScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f),
-                        value = state.weight,
+                        value = state.height,
                         onValueChange = {
-                            onEvent(OnboardingUiEvent.WeightChanged(it))
+                            onEvent(OnboardingUiEvent.HeightChanged(it))
                         },
                         label = {
                             Text(stringResource(R.string.height), fontSize = 15.sp)
@@ -170,9 +170,9 @@ fun OnboardingScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f),
-                        value = state.height,
+                        value = state.weight,
                         onValueChange = {
-                            onEvent(OnboardingUiEvent.HeightChanged(it))
+                            onEvent(OnboardingUiEvent.WeightChanged(it))
                         },
                         label = {
                             Text(stringResource(R.string.weight), fontSize = 15.sp)
