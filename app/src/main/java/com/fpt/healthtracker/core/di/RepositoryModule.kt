@@ -1,5 +1,7 @@
 package com.fpt.healthtracker.core.di
 
+import com.fpt.healthtracker.feature.activity.data.repository.ActivityRepositoryImpl
+import com.fpt.healthtracker.feature.activity.domain.repository.ActivityRepository
 import com.fpt.healthtracker.feature.meal.data.repository.FoodRepositoryImpl
 import com.fpt.healthtracker.feature.meal.data.repository.MealRepositoryImpl
 import com.fpt.healthtracker.feature.meal.domain.repository.FoodRepository
@@ -29,4 +31,9 @@ abstract class RepositoryModule {
     abstract fun bindMealRepository(
         implementation: MealRepositoryImpl
     ): MealRepository
+
+    @Binds
+    abstract fun bindActivityRepository(
+        implementation: ActivityRepositoryImpl
+    ): ActivityRepository
 }

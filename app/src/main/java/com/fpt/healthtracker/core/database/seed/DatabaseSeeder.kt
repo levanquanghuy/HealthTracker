@@ -1,16 +1,29 @@
 package com.fpt.healthtracker.core.database.seed
 
 import com.fpt.healthtracker.core.util.normalizeFoodName
+import com.fpt.healthtracker.feature.activity.data.local.dao.ActivityDao
+import com.fpt.healthtracker.feature.activity.data.local.entity.ActivityTypeEntity
 import com.fpt.healthtracker.feature.meal.data.local.dao.FoodDao
 import com.fpt.healthtracker.feature.meal.data.local.entity.FoodEntity
 import javax.inject.Inject
 
 class DatabaseSeeder @Inject constructor(
-    private val foodDao: FoodDao
+    private val foodDao: FoodDao,
+    private val activityDao: ActivityDao
 ) {
     suspend fun seed() {
+        seedFoods()
+        seedActivityTypes()
+    }
+
+    private suspend fun seedFoods() {
         if (foodDao.countFood() > 0) return
         foodDao.insertFoods(defaultFoods)
+    }
+
+    private suspend fun seedActivityTypes() {
+        if (activityDao.countActivityTypes() > 0) return
+        activityDao.insertActivityTypes(defaultActivityTypes)
     }
 
     private val defaultFoods: List<FoodEntity>
@@ -60,6 +73,35 @@ class DatabaseSeeder @Inject constructor(
             servingUnit = servingUnit,
             caloriesPerServing = calories,
             isBuiltIn = true
+        )
+    }
+
+    private val defaultActivityTypes: List<ActivityTypeEntity>
+        get() = listOf(
+            createActivityType("Đi bộ", 3.5),
+            createActivityType("Chạy bộ", 9.8),
+            createActivityType("Đạp xe", 7.5),
+            createActivityType("Bơi lội", 8.0),
+            createActivityType("Yoga", 2.5),
+            createActivityType("Gym - tập tạ", 6.0),
+            createActivityType("Leo cầu thang", 8.8),
+            createActivityType("Nhảy dây", 12.3),
+            createActivityType("Cầu lông", 5.5),
+            createActivityType("Bóng đá", 7.0),
+            createActivityType("Bóng rổ", 6.5),
+            createActivityType("Aerobic", 7.3),
+            createActivityType("Khiêu vũ", 4.8),
+            createActivityType("Đi bộ đường dài", 6.0),
+            createActivityType("Bóng bàn", 4.0)
+        )
+
+    private fun createActivityType(
+        name: String,
+        met: Double
+    ): ActivityTypeEntity {
+        return ActivityTypeEntity(
+            name = name,
+            met = met
         )
     }
 }
