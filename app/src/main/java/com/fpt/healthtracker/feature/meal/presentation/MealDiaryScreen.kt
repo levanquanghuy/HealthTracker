@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fpt.healthtracker.feature.meal.domain.model.MealType
-import com.fpt.healthtracker.feature.meal.presentation.component.DateSelector
+import com.fpt.healthtracker.core.designsystem.component.DateSelector
 import com.fpt.healthtracker.feature.meal.presentation.component.MealSection
 import java.time.LocalDate
 import androidx.compose.foundation.lazy.items

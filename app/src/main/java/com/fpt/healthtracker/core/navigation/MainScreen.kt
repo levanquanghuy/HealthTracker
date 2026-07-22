@@ -2,6 +2,7 @@ package com.fpt.healthtracker.core.navigation
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.Icon
@@ -19,10 +20,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.fpt.healthtracker.R
+import com.fpt.healthtracker.feature.activity.presentation.ActivityEntryScreenRoute
+import com.fpt.healthtracker.feature.activity.presentation.AddActivityScreenRoute
 import com.fpt.healthtracker.feature.dashboard.presentation.DashboardScreenRoute
 import com.fpt.healthtracker.feature.meal.presentation.AddFoodScreenRoute
 import com.fpt.healthtracker.feature.meal.presentation.MealDiaryScreenRoute
-import com.fpt.healthtracker.R
 
 @Composable
 fun MainScreen() {
@@ -32,12 +35,13 @@ fun MainScreen() {
 
     val bottomNavItems = listOf(
         Destination.Dashboard to R.string.nav_home,
-        Destination.Meal to R.string.nav_meals
+        Destination.Meal to R.string.nav_meals,
+        Destination.Activity to R.string.nav_activity
     )
 
     Scaffold(
         bottomBar = {
-            if (currentRoute != Destination.AddFood.route) {
+            if (currentRoute != Destination.AddFood.route && currentRoute != Destination.AddActivity.route) {
                 NavigationBar {
                     bottomNavItems.forEach { (destination, labelRes) ->
                         NavigationBarItem(
@@ -56,6 +60,7 @@ fun MainScreen() {
                                     imageVector = when (destination) {
                                         Destination.Dashboard -> Icons.Default.Home
                                         Destination.Meal -> Icons.Default.Restaurant
+                                        Destination.Activity -> Icons.AutoMirrored.Filled.DirectionsRun
                                         else -> Icons.Default.Home
                                     },
                                     contentDescription = null
@@ -110,6 +115,34 @@ fun MainScreen() {
                         bottomNavController.popBackStack()
                     },
                     onFoodAdded = {
+                        bottomNavController.popBackStack()
+                    }
+                )
+            }
+
+            composable(Destination.Activity.route) {
+                ActivityEntryScreenRoute(
+                    onAddActivity = { date ->
+                        bottomNavController.navigate(
+                            Destination.AddActivity.createRoute(date)
+                        )
+                    }
+                )
+            }
+
+            composable(
+                route = Destination.AddActivity.route,
+                arguments = listOf(
+                    navArgument(Destination.AddActivity.DATE_ARGUMENT) {
+                        type = NavType.LongType
+                    }
+                )
+            ) {
+                AddActivityScreenRoute(
+                    onBack = {
+                        bottomNavController.popBackStack()
+                    },
+                    onActivityAdded = {
                         bottomNavController.popBackStack()
                     }
                 )

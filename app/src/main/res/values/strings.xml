@@ -62,4 +62,32 @@
     <string name="error_add_food">Không thể thêm món vào nhật ký</string>
     <string name="error_invalid_custom_food">Vui lòng nhập đúng thông tin món ăn</string>
     <string name="error_save_custom_food">Không thể lưu món ăn tự nhập</string>
+    <string name="nav_activity">Hoạt động</string>
+    <string name="activity_level">Mức độ hoạt động hàng ngày</string>
+
+    <string name="activity_sedentary">Ít vận động</string>
+    <string name="activity_sedentary_description">Ngồi nhiều, không tập</string>
+
+    <string name="activity_lightly_active">Vận động nhẹ</string>
+    <string name="activity_lightly_active_description">1-3 buổi/tuần</string>
+
+    <string name="activity_moderately_active">Vận động vừa</string>
+    <string name="activity_moderately_active_description">3-5 buổi/tuần</string>
+
+    <string name="activity_very_active">Vận động nhiều</string>
+    <string name="activity_very_active_description">6-7 buổi/tuần</string>
+
+    <string name="activity_extra_active">Vận động rất nhiều</string>
+    <string name="activity_extra_active_description">Công việc thể chất nặng</string>
+
+    <string name="weight_goal">Mục tiêu</string>
+    <string name="goal_lose_weight">Giảm cân</string>
+    <string name="goal_maintain_weight">Giữ cân</string>
+    <string name="goal_gain_weight">Tăng cân</string>
+    <string name="onboarding_step_indicator">Bước %1$d/2</string>
+    <string name="onboarding_activity_goal_description">Chọn mức độ hoạt động và mục tiêu để ứng dụng tính toán nhu cầu calo phù hợp với bạn.</string>
+    <string name="continue_label">Tiếp tục</string>
+    <string name="finish_onboarding">Hoàn tất</string>
+    <string name="saving_profile">Đang lưu…</string>
+    <string name="error_select_activity_and_goal">Vui lòng chọn mức độ hoạt động và mục tiêu</string>
 </resources>

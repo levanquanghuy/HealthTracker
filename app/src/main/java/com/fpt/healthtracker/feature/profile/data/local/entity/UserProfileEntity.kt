@@ -11,5 +11,7 @@ data class UserProfileEntity(
     val birthDateEpochDay: Long,
     val gender: String,
     val heightCm: Double,
-    val weightKg: Double
+    val weightKg: Double,
+    val activityLevel: String,
+    val weightGoal: String
 )

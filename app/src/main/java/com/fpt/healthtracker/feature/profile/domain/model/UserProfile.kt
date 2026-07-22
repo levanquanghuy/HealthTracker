@@ -12,5 +12,7 @@ data class UserProfile(
     val birthDate: LocalDate,
     val gender: Gender,
     val heightCm: Double,
-    val weightKg: Double
+    val weightKg: Double,
+    val activityLevel: ActivityLevel,
+    val weightGoal: WeightGoal
 )

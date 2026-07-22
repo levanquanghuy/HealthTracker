@@ -14,7 +14,7 @@ import com.fpt.healthtracker.feature.profile.data.local.entity.UserProfileEntity
 
 @Database(
     entities = [UserProfileEntity::class, FoodEntity::class, MealEntryEntity::class, ActivityEntryEntity::class, ActivityTypeEntity::class],
-    version = 3,
+    version = 1,
     exportSchema = false
 )
 abstract class HealthTrackerDatabase : RoomDatabase() {

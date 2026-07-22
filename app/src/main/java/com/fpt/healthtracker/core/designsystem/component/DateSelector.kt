@@ -1,4 +1,4 @@
-package com.fpt.healthtracker.feature.meal.presentation.component
+package com.fpt.healthtracker.core.designsystem.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

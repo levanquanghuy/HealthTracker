@@ -45,6 +45,25 @@ class OnboardingViewModel @Inject constructor(
             is OnboardingUiEvent.WeightChanged ->
                 update { copy(weight = event.value) }
 
+            is OnboardingUiEvent.ActivityLevelChanged ->
+                update { copy(activityLevel = event.value) }
+
+            is OnboardingUiEvent.WeightGoalChanged ->
+                update { copy(weightGoal = event.value) }
+
+            OnboardingUiEvent.ContinueClicked -> {
+                continueToActivityAndGoal()
+            }
+
+            OnboardingUiEvent.BackClicked -> {
+                update {
+                    copy(
+                        currentStep = OnboardingStep.PERSONAL_INFO,
+                        errorMessageRes = null
+                    )
+                }
+            }
+
             OnboardingUiEvent.SaveClicked -> save()
         }
     }
@@ -55,39 +74,95 @@ class OnboardingViewModel @Inject constructor(
         _uiState.update(block)
     }
 
-    private fun save() {
+    private fun continueToActivityAndGoal() {
         val state = _uiState.value
 
-        val dateFormatter =
-            DateTimeFormatter.ofPattern("dd/MM/uuuu")
-                .withResolverStyle(ResolverStyle.STRICT)
-
-        val birthDate = runCatching {
-            LocalDate.parse(state.birthDate, dateFormatter)
-        }.getOrNull()
-
+        val birthDate = parseBirthDate(state.birthDate)
         val height = state.height.toDoubleOrNull()
         val weight = state.weight.toDoubleOrNull()
 
-        if (
+        val isInvalid =
             state.fullName.isBlank() ||
-            birthDate == null ||
-            state.gender == null ||
-            height == null ||
-            weight == null
-        ) {
+                    birthDate == null ||
+                    birthDate.isAfter(LocalDate.now()) ||
+                    state.gender == null ||
+                    height == null ||
+                    height <= 0 ||
+                    weight == null ||
+                    weight <= 0
+
+        if (isInvalid) {
             update {
-                copy(errorMessageRes = R.string.error_invalid_profile)
+                copy(
+                    errorMessageRes =
+                        R.string.error_invalid_profile
+                )
             }
             return
         }
 
+        update {
+            copy(
+                currentStep =
+                    OnboardingStep.ACTIVITY_AND_GOAL,
+                errorMessageRes = null
+            )
+        }
+    }
+
+    private fun parseBirthDate(
+        value: String
+    ): LocalDate? {
+        val formatter =
+            DateTimeFormatter
+                .ofPattern("dd/MM/uuuu")
+                .withResolverStyle(
+                    ResolverStyle.STRICT
+                )
+
+        return runCatching {
+            LocalDate.parse(value, formatter)
+        }.getOrNull()
+    }
+
+    private fun save() {
+        val state = _uiState.value
+
+        val activityLevel = state.activityLevel
+        val weightGoal = state.weightGoal
+        val gender = state.gender
+
+        if (
+            activityLevel == null ||
+            weightGoal == null ||
+            gender == null
+        ) {
+            update {
+                copy(
+                    errorMessageRes =
+                        R.string.error_select_activity_and_goal
+                )
+            }
+            return
+        }
+
+        val birthDate =
+            parseBirthDate(state.birthDate) ?: return
+
+        val height =
+            state.height.toDoubleOrNull() ?: return
+
+        val weight =
+            state.weight.toDoubleOrNull() ?: return
+
         val profile = UserProfile(
             fullName = state.fullName.trim(),
             birthDate = birthDate,
-            gender = state.gender,
+            gender = gender,
             heightCm = height,
-            weightKg = weight
+            weightKg = weight,
+            activityLevel = activityLevel,
+            weightGoal = weightGoal
         )
 
         viewModelScope.launch {

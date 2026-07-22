@@ -9,6 +9,8 @@ sealed class Destination(val route: String) {
     data object Dashboard : Destination("dashboard")
     data object Meal : Destination("meal")
 
+    data object Activity : Destination("activity")
+
     data object AddFood : Destination(
         "add_food/{mealType}/{dateEpochDay}"
     ) {
@@ -19,5 +21,17 @@ sealed class Destination(val route: String) {
             mealType: MealType,
             date: LocalDate
         ): String = "add_food/${mealType.name}/${date.toEpochDay()}"
+    }
+
+    data object AddActivity : Destination(
+        "add_activity/{dateEpochDay}"
+    ) {
+        const val DATE_ARGUMENT = "dateEpochDay"
+
+        fun createRoute(
+            date: LocalDate
+        ): String {
+            return "add_activity/${date.toEpochDay()}"
+        }
     }
 }
