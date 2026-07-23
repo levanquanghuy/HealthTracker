@@ -79,4 +79,7 @@ dependencies {
 
     // Navigation
     implementation(libs.navigation.compose)
+
+    // DataStore
+    implementation(libs.datastore.preferences)
 }

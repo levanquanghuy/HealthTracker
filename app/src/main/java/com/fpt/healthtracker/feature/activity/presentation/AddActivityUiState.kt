@@ -1,5 +1,6 @@
 package com.fpt.healthtracker.feature.activity.presentation
 
+import androidx.annotation.StringRes
 import com.fpt.healthtracker.feature.activity.domain.model.ActivityType
 import java.time.LocalDate
 
@@ -11,7 +12,7 @@ data class AddActivityUiState(
     val weightKg: Double? = null,
     val isLoading: Boolean = true,
     val isSaving: Boolean = false,
-    val errorMessage: String? = null
+    @param:StringRes val errorMessageRes: Int? = null
 ) {
     val estimatedCalories: Double?
         get() {

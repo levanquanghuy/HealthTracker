@@ -2,6 +2,7 @@ package com.fpt.healthtracker.feature.activity.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fpt.healthtracker.R
 import com.fpt.healthtracker.feature.activity.domain.usecase.DeleteActivityEntryUseCase
 import com.fpt.healthtracker.feature.activity.domain.usecase.GetActivitiesByDateUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -44,7 +45,8 @@ class ActivityEntryViewModel @Inject constructor(
                             ActivityEntryUiState(
                                 selectedDate = date,
                                 isLoading = false,
-                                errorMessage = "Không thể tải nhật ký hoạt động"
+                                errorMessageRes =
+                                    R.string.error_load_activity_diary
                             )
                         )
                     }

@@ -8,8 +8,10 @@ sealed class Destination(val route: String) {
     data object Main : Destination("main")
     data object Dashboard : Destination("dashboard")
     data object Meal : Destination("meal")
-
     data object Activity : Destination("activity")
+    data object Statistics : Destination("statistics")
+    data object Personal : Destination("personal")
+    data object Settings : Destination("settings")
 
     data object AddFood : Destination(
         "add_food/{mealType}/{dateEpochDay}"

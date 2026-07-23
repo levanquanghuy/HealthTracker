@@ -15,8 +15,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.fpt.healthtracker.R
 import com.fpt.healthtracker.feature.activity.domain.model.ActivityEntry
+import com.fpt.healthtracker.feature.activity.presentation.localizedName
 import kotlin.math.roundToInt
 
 @Composable
@@ -43,24 +46,26 @@ fun ActivityEntrySection(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = entry.activityType.name,
+                    text = entry.activityType.localizedName(),
                     style = MaterialTheme.typography.titleMedium
                 )
 
                 Text(
-                    text = buildString {
-                        append(entry.durationMinutes)
-                        append(" phút")
-                        append(" • MET ")
-                        append(entry.activityType.met)
-                    },
+                    text = stringResource(
+                        R.string.activity_duration_met,
+                        entry.durationMinutes,
+                        entry.activityType.met.toString()
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
             Text(
-                text = "${entry.caloriesBurned.roundToInt()} kcal",
+                text = stringResource(
+                    R.string.calories,
+                    entry.caloriesBurned.roundToInt()
+                ),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -68,7 +73,10 @@ fun ActivityEntrySection(
             IconButton(onClick = onDelete) {
                 Icon(
                     imageVector = Icons.Default.Delete,
-                    contentDescription = "Xóa ${entry.activityType.name}",
+                    contentDescription = stringResource(
+                        R.string.delete_activity,
+                        entry.activityType.localizedName()
+                    ),
                     tint = MaterialTheme.colorScheme.error
                 )
             }

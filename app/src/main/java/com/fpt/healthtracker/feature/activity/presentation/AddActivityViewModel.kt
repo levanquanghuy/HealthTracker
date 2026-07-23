@@ -3,6 +3,7 @@ package com.fpt.healthtracker.feature.activity.presentation
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fpt.healthtracker.R
 import com.fpt.healthtracker.core.navigation.Destination
 import com.fpt.healthtracker.feature.activity.domain.usecase.AddActivityEntryUseCase
 import com.fpt.healthtracker.feature.activity.domain.usecase.GetActivityTypesUseCase
@@ -51,7 +52,7 @@ class AddActivityViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         selectedActivityType = event.activityType,
-                        errorMessage = null
+                        errorMessageRes = null
                     )
                 }
             }
@@ -62,7 +63,7 @@ class AddActivityViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         durationMinutes = filtered,
-                        errorMessage = null
+                        errorMessageRes = null
                     )
                 }
             }
@@ -97,14 +98,18 @@ class AddActivityViewModel @Inject constructor(
 
         if (activityType == null) {
             _uiState.update {
-                it.copy(errorMessage = "Vui lòng chọn hoạt động")
+                it.copy(
+                    errorMessageRes = R.string.error_select_activity
+                )
             }
             return
         }
 
         if (duration == null || duration <= 0) {
             _uiState.update {
-                it.copy(errorMessage = "Thời gian phải lớn hơn 0")
+                it.copy(
+                    errorMessageRes = R.string.error_invalid_duration
+                )
             }
             return
         }
@@ -113,7 +118,7 @@ class AddActivityViewModel @Inject constructor(
             _uiState.update {
                 it.copy(
                     isSaving = true,
-                    errorMessage = null
+                    errorMessageRes = null
                 )
             }
 
@@ -132,7 +137,8 @@ class AddActivityViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         isSaving = false,
-                        errorMessage = "Không thể thêm hoạt động"
+                        errorMessageRes =
+                            R.string.error_add_activity
                     )
                 }
             }

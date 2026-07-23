@@ -3,13 +3,10 @@ package com.fpt.healthtracker.feature.meal.presentation.component
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -18,7 +15,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,7 +31,6 @@ fun MealSection(
     title: String,
     entries: List<MealEntry>,
     totalCalories: Double,
-    onAddFood: () -> Unit,
     onDeleteEntry: (Int) -> Unit
 ) {
     Card(
@@ -85,24 +80,6 @@ fun MealSection(
                         )
                     }
                 }
-            }
-
-            HorizontalDivider()
-
-            TextButton(
-                onClick = onAddFood,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = null
-                )
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Text(text = stringResource(R.string.add_food))
             }
         }
     }
@@ -201,7 +178,6 @@ private fun MealSectionEmptyPreview() {
             title = stringResource(R.string.meal_breakfast),
             entries = emptyList(),
             totalCalories = 0.0,
-            onAddFood = {},
             onDeleteEntry = {}
         )
     }

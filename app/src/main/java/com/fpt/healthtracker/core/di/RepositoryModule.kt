@@ -8,6 +8,8 @@ import com.fpt.healthtracker.feature.meal.domain.repository.FoodRepository
 import com.fpt.healthtracker.feature.meal.domain.repository.MealRepository
 import com.fpt.healthtracker.feature.profile.data.repository.UserProfileRepositoryImpl
 import com.fpt.healthtracker.feature.profile.domain.repository.UserProfileRepository
+import com.fpt.healthtracker.feature.settings.data.repository.PreferencesRepositoryImpl
+import com.fpt.healthtracker.feature.settings.domain.repository.PreferencesRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -36,4 +38,9 @@ abstract class RepositoryModule {
     abstract fun bindActivityRepository(
         implementation: ActivityRepositoryImpl
     ): ActivityRepository
+
+    @Binds
+    abstract fun bindPreferencesRepository(
+        implementation: PreferencesRepositoryImpl
+    ): PreferencesRepository
 }

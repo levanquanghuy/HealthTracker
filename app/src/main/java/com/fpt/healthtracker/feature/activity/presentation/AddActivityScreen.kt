@@ -34,10 +34,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fpt.healthtracker.R
 import com.fpt.healthtracker.feature.activity.domain.model.ActivityType
 import kotlin.math.roundToInt
 
@@ -77,14 +79,16 @@ fun AddActivityScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(text = "Thêm hoạt động")
+                    Text(text = stringResource(R.string.add_activity))
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector =
                                 Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Quay lại"
+                            contentDescription = stringResource(
+                                R.string.back
+                            )
                         )
                     }
                 }
@@ -97,7 +101,7 @@ fun AddActivityScreen(
                 .padding(innerPadding)
         ) {
             Text(
-                text = "Chọn loại hoạt động",
+                text = stringResource(R.string.select_activity_type),
                 modifier = Modifier.padding(16.dp),
                 style = MaterialTheme.typography.titleMedium
             )
@@ -185,12 +189,15 @@ private fun ActivityTypeItem(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = activityType.name,
+                text = activityType.localizedName(),
                 style = MaterialTheme.typography.bodyLarge
             )
 
             Text(
-                text = "MET ${activityType.met}",
+                text = stringResource(
+                    R.string.activity_met,
+                    activityType.met
+                ),
                 style = MaterialTheme.typography.labelLarge
             )
         }
@@ -215,12 +222,14 @@ private fun AddActivityPanel(
 
             if (selectedActivity == null) {
                 Text(
-                    text = "Chọn một hoạt động để tiếp tục",
+                    text = stringResource(
+                        R.string.select_activity_prompt
+                    ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
                 Text(
-                    text = selectedActivity.name,
+                    text = selectedActivity.localizedName(),
                     style = MaterialTheme.typography.titleMedium
                 )
 
@@ -228,8 +237,12 @@ private fun AddActivityPanel(
                     value = state.durationMinutes,
                     onValueChange = onDurationChanged,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Thời gian") },
-                    suffix = { Text("phút") },
+                    label = {
+                        Text(stringResource(R.string.duration))
+                    },
+                    suffix = {
+                        Text(stringResource(R.string.minutes))
+                    },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Number
@@ -238,15 +251,18 @@ private fun AddActivityPanel(
 
                 state.estimatedCalories?.let { calories ->
                     Text(
-                        text = "Ước tính: ${calories.roundToInt()} kcal",
+                        text = stringResource(
+                            R.string.estimated_calories,
+                            calories.roundToInt()
+                        ),
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
 
-            state.errorMessage?.let { error ->
+            state.errorMessageRes?.let { errorRes ->
                 Text(
-                    text = error,
+                    text = stringResource(errorRes),
                     color = MaterialTheme.colorScheme.error
                 )
             }
@@ -266,10 +282,9 @@ private fun AddActivityPanel(
                     Spacer(modifier = Modifier.width(8.dp))
                 }
 
-                Text(text = "Thêm vào nhật ký")
+                Text(text = stringResource(R.string.add_to_diary))
             }
         }
     }
 }
-
 
