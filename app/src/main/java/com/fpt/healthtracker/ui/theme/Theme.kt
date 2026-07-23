@@ -34,6 +34,9 @@ fun HealthTrackerTheme(
     )
 }
 
+fun ColorPalette.previewColor(): Color =
+    paletteTokens(this, darkTheme = false).primary
+
 private fun createLightColorScheme(
     palette: ColorPalette
 ) = paletteTokens(palette, darkTheme = false).let { colors ->

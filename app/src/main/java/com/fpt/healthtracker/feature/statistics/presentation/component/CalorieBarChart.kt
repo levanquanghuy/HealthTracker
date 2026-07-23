@@ -16,13 +16,16 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.fpt.healthtracker.R
+import com.fpt.healthtracker.core.util.formatQuantity
+import com.fpt.healthtracker.core.util.formatCompactDayMonth
 import com.fpt.healthtracker.feature.statistics.domain.model.DailyCalorieStatistic
-import java.time.format.DateTimeFormatter
 import kotlin.math.max
-import kotlin.math.roundToInt
 
 @Composable
 fun CalorieBarChart(
@@ -38,7 +41,10 @@ fun CalorieBarChart(
 
     Column(modifier = modifier) {
         Text(
-            text = "Tối đa ${maximumCalories.roundToInt()} kcal",
+            text = stringResource(
+                R.string.statistics_chart_maximum,
+                formatQuantity(maximumCalories)
+            ),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.align(Alignment.End)
@@ -89,7 +95,7 @@ internal fun ChartDateLabels(
     data: List<DailyCalorieStatistic>,
     modifier: Modifier = Modifier
 ) {
-    val formatter = DateTimeFormatter.ofPattern("dd/MM")
+    val locale = LocalConfiguration.current.locales[0]
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -97,7 +103,7 @@ internal fun ChartDateLabels(
     ) {
         data.forEach { item ->
             Text(
-                text = item.date.format(formatter),
+                text = item.date.formatCompactDayMonth(locale),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center,

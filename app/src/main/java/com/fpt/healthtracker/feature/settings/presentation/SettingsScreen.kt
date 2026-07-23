@@ -13,7 +13,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,22 +23,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Save
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,19 +43,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fpt.healthtracker.R
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerButton
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerDimens
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerLoadingContent
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerSectionCard
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerSelectionRow
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerStatusMessage
+import com.fpt.healthtracker.core.designsystem.component.screenContentPadding
 import com.fpt.healthtracker.feature.settings.domain.model.AppLanguage
 import com.fpt.healthtracker.feature.settings.domain.model.ColorPalette
 import com.fpt.healthtracker.feature.settings.domain.model.ThemeMode
+import com.fpt.healthtracker.ui.theme.previewColor
 
 @Composable
 fun SettingsScreenRoute(
@@ -120,19 +119,16 @@ fun SettingsScreen(
     onBack: () -> Unit
 ) {
     if (state.isLoading) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator()
-        }
+        HealthTrackerLoadingContent()
         return
     }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(
+            HealthTrackerDimens.spacingLarge
+        )
     ) {
         item {
             Row(
@@ -163,11 +159,11 @@ fun SettingsScreen(
         }
 
         item {
-            SettingsCard(
+            HealthTrackerSectionCard(
                 title = stringResource(R.string.settings_language),
                 icon = Icons.Default.Language
             ) {
-                ChoiceRow(
+                HealthTrackerSelectionRow(
                     title = stringResource(
                         R.string.language_vietnamese
                     ),
@@ -181,7 +177,7 @@ fun SettingsScreen(
                         )
                     }
                 )
-                ChoiceRow(
+                HealthTrackerSelectionRow(
                     title = stringResource(R.string.language_english),
                     selected = state.language == AppLanguage.ENGLISH,
                     onClick = {
@@ -196,7 +192,7 @@ fun SettingsScreen(
         }
 
         item {
-            SettingsCard(
+            HealthTrackerSectionCard(
                 title = stringResource(R.string.appearance_settings),
                 icon = Icons.Default.Palette
             ) {
@@ -205,7 +201,7 @@ fun SettingsScreen(
                     fontWeight = FontWeight.Medium
                 )
                 ThemeMode.entries.forEach { mode ->
-                    ChoiceRow(
+                    HealthTrackerSelectionRow(
                         title = stringResource(themeModeLabel(mode)),
                         selected = state.themeMode == mode,
                         onClick = {
@@ -216,12 +212,20 @@ fun SettingsScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(
+                    modifier = Modifier.height(
+                        HealthTrackerDimens.spacingMedium
+                    )
+                )
                 Text(
                     text = stringResource(R.string.color_palette),
                     fontWeight = FontWeight.Medium
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(
+                    modifier = Modifier.height(
+                        HealthTrackerDimens.spacingSmall
+                    )
+                )
 
                 ColorPalette.entries.forEach { palette ->
                     ColorChoiceRow(
@@ -240,7 +244,7 @@ fun SettingsScreen(
         }
 
         item {
-            SettingsCard(
+            HealthTrackerSectionCard(
                 title = stringResource(R.string.diary_reminders),
                 icon = Icons.Default.Notifications
             ) {
@@ -278,16 +282,20 @@ fun SettingsScreen(
 
         item {
             state.errorMessageRes?.let {
-                MessageBox(
+                HealthTrackerStatusMessage(
                     text = stringResource(it),
                     color = MaterialTheme.colorScheme.error,
                     background = MaterialTheme.colorScheme.errorContainer
                 )
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(
+                    modifier = Modifier.height(
+                        HealthTrackerDimens.spacingMedium
+                    )
+                )
             }
 
             if (state.wasSaved) {
-                MessageBox(
+                HealthTrackerStatusMessage(
                     text = stringResource(
                         R.string.settings_saved
                     ),
@@ -295,89 +303,24 @@ fun SettingsScreen(
                     background =
                         MaterialTheme.colorScheme.primaryContainer
                 )
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(
+                    modifier = Modifier.height(
+                        HealthTrackerDimens.spacingMedium
+                    )
+                )
             }
 
-            Button(
+            HealthTrackerButton(
+                text = stringResource(R.string.settings_save_changes),
                 onClick = {
                     onEvent(SettingsUiEvent.SaveClicked)
                 },
                 enabled = !state.isSaving,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(54.dp)
-            ) {
-                if (state.isSaving) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.Save,
-                        contentDescription = null
-                    )
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.settings_save_changes))
-            }
+                loading = state.isSaving,
+                icon = Icons.Default.Save,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
-    }
-}
-
-@Composable
-private fun SettingsCard(
-    title: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    content: @Composable () -> Unit
-) {
-    Card(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
-        )
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(18.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-            Spacer(modifier = Modifier.height(12.dp))
-            content()
-        }
-    }
-}
-
-@Composable
-private fun ChoiceRow(
-    title: String,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        RadioButton(selected = selected, onClick = null)
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(title)
     }
 }
 
@@ -399,32 +342,12 @@ private fun ColorChoiceRow(
             modifier = Modifier
                 .size(28.dp)
                 .background(
-                    color = palettePreviewColor(palette),
+                    color = palette.previewColor(),
                     shape = CircleShape
                 )
         )
         Spacer(modifier = Modifier.width(12.dp))
         Text(stringResource(colorPaletteLabel(palette)))
-    }
-}
-
-@Composable
-private fun MessageBox(
-    text: String,
-    color: Color,
-    background: Color
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = background
-    ) {
-        Text(
-            text = text,
-            color = color,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(12.dp)
-        )
     }
 }
 
@@ -442,15 +365,6 @@ private fun colorPaletteLabel(palette: ColorPalette): Int {
         ColorPalette.BLUE -> R.string.color_blue
         ColorPalette.PURPLE -> R.string.color_purple
         ColorPalette.ORANGE -> R.string.color_orange
-    }
-}
-
-private fun palettePreviewColor(palette: ColorPalette): Color {
-    return when (palette) {
-        ColorPalette.GREEN -> Color(0xFF008577)
-        ColorPalette.BLUE -> Color(0xFF1976D2)
-        ColorPalette.PURPLE -> Color(0xFF7E57C2)
-        ColorPalette.ORANGE -> Color(0xFFEF6C00)
     }
 }
 

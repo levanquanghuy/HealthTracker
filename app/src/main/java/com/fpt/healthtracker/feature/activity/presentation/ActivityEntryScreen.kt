@@ -2,25 +2,18 @@ package com.fpt.healthtracker.feature.activity.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,11 +24,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fpt.healthtracker.R
 import com.fpt.healthtracker.core.designsystem.component.DateSelector
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerConfirmationDialog
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerDimens
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerEmptyState
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerErrorContent
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerLoadingContent
+import com.fpt.healthtracker.core.designsystem.component.screenContentPadding
 import com.fpt.healthtracker.feature.activity.presentation.component.ActivityEntrySection
 import java.time.LocalDate
 import kotlin.math.roundToInt
@@ -67,13 +65,12 @@ fun ActivityEntryScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                start = 16.dp,
-                top = 16.dp,
-                end = 16.dp,
-                bottom = 96.dp
+            contentPadding = screenContentPadding(
+                includesFloatingActionButton = true
             ),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(
+                HealthTrackerDimens.spacingMedium
+            )
         ) {
             item {
                 DateSelector(
@@ -112,22 +109,25 @@ fun ActivityEntryScreen(
 
             if (state.isLoading) {
                 item {
-                    Box(
+                    HealthTrackerLoadingContent(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 80.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
+                            .padding(
+                                vertical = HealthTrackerDimens
+                                    .stateContentVerticalPadding
+                            )
+                    )
                 }
             } else if (state.errorMessageRes != null) {
                 item {
-                    Text(
-                        text = stringResource(state.errorMessageRes),
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Center
+                    HealthTrackerErrorContent(
+                        message = stringResource(state.errorMessageRes),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                vertical = HealthTrackerDimens
+                                    .stateContentVerticalPadding
+                            )
                     )
                 }
             } else {
@@ -150,25 +150,11 @@ fun ActivityEntryScreen(
             state.errorMessageRes == null &&
             state.entries.isEmpty()
         ) {
-            Column(
-                modifier = Modifier.align(Alignment.Center),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Icon(
-                    imageVector =
-                        Icons.AutoMirrored.Filled.DirectionsRun,
-                    contentDescription = null,
-                    modifier = Modifier.size(52.dp),
-                    tint = MaterialTheme.colorScheme.outline
-                )
-                Spacer(modifier = Modifier.size(12.dp))
-                Text(
-                    text = stringResource(
-                        R.string.activity_empty_day
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            HealthTrackerEmptyState(
+                message = stringResource(R.string.activity_empty_day),
+                icon = Icons.AutoMirrored.Filled.DirectionsRun,
+                modifier = Modifier.align(Alignment.Center)
+            )
         }
 
         FloatingActionButton(
@@ -177,7 +163,7 @@ fun ActivityEntryScreen(
             },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(20.dp)
+                .padding(HealthTrackerDimens.fabPadding)
         ) {
             Icon(
                 imageVector = Icons.Default.Add,
@@ -189,45 +175,24 @@ fun ActivityEntryScreen(
     }
 
     if (entryIdPendingDeletion != null) {
-        AlertDialog(
-            onDismissRequest = {
+        HealthTrackerConfirmationDialog(
+            title = stringResource(R.string.confirm_delete_title),
+            message = stringResource(
+                R.string.confirm_delete_activity_message
+            ),
+            confirmLabel = stringResource(R.string.delete),
+            dismissLabel = stringResource(R.string.cancel),
+            onConfirm = {
+                val entryId = entryIdPendingDeletion
+                if (entryId != null) {
+                    onEvent(
+                        ActivityEntryUiEvent.DeleteEntryClicked(entryId)
+                    )
+                }
                 entryIdPendingDeletion = null
             },
-            title = {
-                Text(stringResource(R.string.confirm_delete_title))
-            },
-            text = {
-                Text(
-                    stringResource(
-                        R.string.confirm_delete_activity_message
-                    )
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val entryId = entryIdPendingDeletion
-                        if (entryId != null) {
-                            onEvent(
-                                ActivityEntryUiEvent.DeleteEntryClicked(
-                                    entryId
-                                )
-                            )
-                        }
-                        entryIdPendingDeletion = null
-                    }
-                ) {
-                    Text(stringResource(R.string.delete))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        entryIdPendingDeletion = null
-                    }
-                ) {
-                    Text(stringResource(R.string.cancel))
-                }
+            onDismiss = {
+                entryIdPendingDeletion = null
             }
         )
     }

@@ -31,10 +31,10 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.fpt.healthtracker.R
+import com.fpt.healthtracker.core.util.formatLocalizedDate
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,12 +46,6 @@ fun DateSelector(
 ) {
     val today = LocalDate.now()
     val locale = LocalConfiguration.current.locales[0]
-    val dateFormatter = remember(locale) {
-        DateTimeFormatter.ofPattern(
-            "EEEE, dd MMMM yyyy",
-            locale
-        )
-    }
     var showDatePicker by remember {
         mutableStateOf(false)
     }
@@ -101,7 +95,9 @@ fun DateSelector(
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = selectedDate.format(dateFormatter),
+                        text = remember(selectedDate, locale) {
+                            selectedDate.formatLocalizedDate(locale)
+                        },
                         modifier = Modifier.padding(start = 8.dp),
                         style = MaterialTheme.typography.bodyMedium,
                         color =

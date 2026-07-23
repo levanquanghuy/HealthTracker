@@ -1,19 +1,8 @@
 package com.fpt.healthtracker.feature.dashboard.presentation
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,37 +13,37 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Restaurant
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fpt.healthtracker.R
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerDimens
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerDismissibleScrim
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerErrorContent
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerFabAction
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerFabMenu
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerLoadingContent
+import com.fpt.healthtracker.core.designsystem.component.screenContentPadding
+import com.fpt.healthtracker.core.util.formatLocalizedDate
 import com.fpt.healthtracker.feature.dashboard.presentation.component.CalorieProgress
 import com.fpt.healthtracker.feature.dashboard.presentation.component.SummaryCard
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 @Composable
 fun DashboardScreenRoute(
@@ -84,17 +73,34 @@ fun DashboardScreen(
     var isQuickActionExpanded by rememberSaveable {
         mutableStateOf(false)
     }
+    val quickActions = listOf(
+        HealthTrackerFabAction(
+            label = stringResource(R.string.dashboard_add_meal),
+            icon = Icons.Default.Restaurant,
+            onClick = {
+                isQuickActionExpanded = false
+                onAddMeal(state.currentDate)
+            }
+        ),
+        HealthTrackerFabAction(
+            label = stringResource(R.string.dashboard_add_activity),
+            icon = Icons.AutoMirrored.Filled.DirectionsRun,
+            onClick = {
+                isQuickActionExpanded = false
+                onAddActivity(state.currentDate)
+            }
+        )
+    )
 
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                start = 16.dp,
-                top = 16.dp,
-                end = 16.dp,
-                bottom = 96.dp
+            contentPadding = screenContentPadding(
+                includesFloatingActionButton = true
             ),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(
+                HealthTrackerDimens.spacingLarge
+            )
         ) {
             item {
                 DashboardHeader(date = state.currentDate)
@@ -102,20 +108,25 @@ fun DashboardScreen(
 
             when {
                 state.isLoading -> item {
-                    Box(
+                    HealthTrackerLoadingContent(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(360.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
+                            .padding(
+                                vertical = HealthTrackerDimens
+                                    .stateContentVerticalPadding
+                            )
+                    )
                 }
 
                 state.errorMessage != null -> item {
-                    ErrorContent(
+                    HealthTrackerErrorContent(
                         message = state.errorMessage,
-                        onRetry = onRetry
+                        onRetry = onRetry,
+                        retryLabel = stringResource(R.string.retry),
+                        modifier = Modifier.padding(
+                            vertical = HealthTrackerDimens
+                                .stateContentVerticalPadding
+                        )
                     )
                 }
 
@@ -130,42 +141,26 @@ fun DashboardScreen(
             }
         }
 
-        AnimatedVisibility(
+        HealthTrackerDismissibleScrim(
             visible = isQuickActionExpanded,
-            modifier = Modifier.fillMaxSize(),
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        MaterialTheme.colorScheme.scrim.copy(
-                            alpha = 0.42f
-                        )
-                    )
-                    .clickable {
-                        isQuickActionExpanded = false
-                    }
-            )
-        }
+            onDismiss = { isQuickActionExpanded = false }
+        )
 
-        DashboardQuickActionFab(
+        HealthTrackerFabMenu(
             expanded = isQuickActionExpanded,
+            actions = quickActions,
+            collapsedContentDescription = stringResource(
+                R.string.dashboard_open_quick_actions
+            ),
+            expandedContentDescription = stringResource(
+                R.string.dashboard_close_quick_actions
+            ),
             onToggle = {
                 isQuickActionExpanded = !isQuickActionExpanded
             },
-            onAddMeal = {
-                isQuickActionExpanded = false
-                onAddMeal(state.currentDate)
-            },
-            onAddActivity = {
-                isQuickActionExpanded = false
-                onAddActivity(state.currentDate)
-            },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(20.dp)
+                .padding(HealthTrackerDimens.fabPadding)
         )
     }
 }
@@ -173,16 +168,12 @@ fun DashboardScreen(
 @Composable
 private fun DashboardHeader(date: LocalDate) {
     val locale = LocalConfiguration.current.locales[0]
-    val formatter = DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", locale)
-    val formattedDate = date
-        .format(formatter)
-        .replaceFirstChar { firstCharacter ->
-            if (firstCharacter.isLowerCase()) {
-                firstCharacter.titlecase(locale)
-            } else {
-                firstCharacter.toString()
-            }
-        }
+    val formattedDate = remember(date, locale) {
+        date.formatLocalizedDate(
+            locale = locale,
+            capitalizeFirstLetter = true
+        )
+    }
 
     Column {
         Text(
@@ -203,115 +194,6 @@ private fun DashboardHeader(date: LocalDate) {
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        }
-    }
-}
-
-@Composable
-private fun DashboardQuickActionFab(
-    expanded: Boolean,
-    onToggle: () -> Unit,
-    onAddMeal: () -> Unit,
-    onAddActivity: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val rotation by animateFloatAsState(
-        targetValue = if (expanded) 45f else 0f,
-        label = "quickActionRotation"
-    )
-
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.End
-    ) {
-        AnimatedVisibility(
-            visible = expanded,
-            enter = fadeIn() +
-                scaleIn(initialScale = 0.8f) +
-                slideInVertically { height -> height / 2 },
-            exit = fadeOut() +
-                scaleOut(targetScale = 0.8f) +
-                slideOutVertically { height -> height / 2 }
-        ) {
-            Column(
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                ExtendedFloatingActionButton(
-                    onClick = onAddMeal,
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Default.Restaurant,
-                            contentDescription = null
-                        )
-                    },
-                    text = {
-                        Text(
-                            text = stringResource(
-                                R.string.dashboard_add_meal
-                            )
-                        )
-                    }
-                )
-                ExtendedFloatingActionButton(
-                    onClick = onAddActivity,
-                    icon = {
-                        Icon(
-                            imageVector =
-                                Icons.AutoMirrored.Filled.DirectionsRun,
-                            contentDescription = null
-                        )
-                    },
-                    text = {
-                        Text(
-                            text = stringResource(
-                                R.string.dashboard_add_activity
-                            )
-                        )
-                    }
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        FloatingActionButton(onClick = onToggle) {
-            Icon(
-                imageVector = Icons.Default.Add,
-                contentDescription = stringResource(
-                    if (expanded) {
-                        R.string.dashboard_close_quick_actions
-                    } else {
-                        R.string.dashboard_open_quick_actions
-                    }
-                ),
-                modifier = Modifier.graphicsLayer {
-                    rotationZ = rotation
-                }
-            )
-        }
-    }
-}
-
-@Composable
-private fun ErrorContent(
-    message: String,
-    onRetry: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 64.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text(
-            text = message,
-            color = MaterialTheme.colorScheme.error,
-            textAlign = TextAlign.Center
-        )
-        Button(onClick = onRetry) {
-            Text(text = stringResource(R.string.retry))
         }
     }
 }

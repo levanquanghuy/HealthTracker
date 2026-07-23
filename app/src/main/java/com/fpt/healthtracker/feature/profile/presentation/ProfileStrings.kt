@@ -1,4 +1,4 @@
-package com.fpt.healthtracker.feature.onboarding.presentation
+package com.fpt.healthtracker.feature.profile.presentation
 
 import androidx.annotation.StringRes
 import com.fpt.healthtracker.R

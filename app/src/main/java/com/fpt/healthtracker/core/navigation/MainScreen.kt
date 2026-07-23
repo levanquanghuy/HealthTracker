@@ -19,6 +19,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -38,20 +39,59 @@ import com.fpt.healthtracker.feature.settings.presentation.SettingsScreenRoute
 import com.fpt.healthtracker.feature.settings.presentation.profile.PersonalScreenRoute
 import java.time.LocalTime
 
+private data class MainNavigationItem(
+    val destination: Destination,
+    val labelRes: Int,
+    val icon: ImageVector
+)
+
+private val mainNavigationItems = listOf(
+    MainNavigationItem(
+        Destination.Dashboard,
+        R.string.nav_home,
+        Icons.Default.Home
+    ),
+    MainNavigationItem(
+        Destination.Meal,
+        R.string.nav_meals,
+        Icons.Default.Restaurant
+    ),
+    MainNavigationItem(
+        Destination.Activity,
+        R.string.nav_activity,
+        Icons.AutoMirrored.Filled.DirectionsRun
+    ),
+    MainNavigationItem(
+        Destination.Statistics,
+        R.string.nav_statistics,
+        Icons.Default.BarChart
+    ),
+    MainNavigationItem(
+        Destination.Personal,
+        R.string.nav_personal,
+        Icons.Default.Person
+    )
+)
+
+private val routesWithoutBottomBar = setOf(
+    Destination.AddFood.route,
+    Destination.AddActivity.route,
+    Destination.Settings.route
+)
+
+private const val BREAKFAST_START_HOUR = 5
+private const val BREAKFAST_END_HOUR = 10
+private const val LUNCH_START_HOUR = 11
+private const val LUNCH_END_HOUR = 14
+private const val DINNER_START_HOUR = 17
+private const val DINNER_END_HOUR = 21
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen() {
     val bottomNavController = rememberNavController()
     val navBackStackEntry by bottomNavController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-
-    val bottomNavItems = listOf(
-        Destination.Dashboard to R.string.nav_home,
-        Destination.Meal to R.string.nav_meals,
-        Destination.Activity to R.string.nav_activity,
-        Destination.Statistics to R.string.nav_statistics,
-        Destination.Personal to R.string.nav_personal
-    )
 
     Scaffold(
         topBar = {
@@ -83,17 +123,16 @@ fun MainScreen() {
             }
         },
         bottomBar = {
-            if (
-                currentRoute != Destination.AddFood.route &&
-                currentRoute != Destination.AddActivity.route &&
-                currentRoute != Destination.Settings.route
-            ) {
+            if (currentRoute !in routesWithoutBottomBar) {
                 NavigationBar {
-                    bottomNavItems.forEach { (destination, labelRes) ->
+                    mainNavigationItems.forEach { item ->
                         NavigationBarItem(
-                            selected = currentRoute == destination.route,
+                            selected =
+                                currentRoute == item.destination.route,
                             onClick = {
-                                bottomNavController.navigate(destination.route) {
+                                bottomNavController.navigate(
+                                    item.destination.route
+                                ) {
                                     popUpTo(bottomNavController.graph.startDestinationId) {
                                         saveState = true
                                     }
@@ -103,20 +142,13 @@ fun MainScreen() {
                             },
                             icon = {
                                 Icon(
-                                    imageVector = when (destination) {
-                                        Destination.Dashboard -> Icons.Default.Home
-                                        Destination.Meal -> Icons.Default.Restaurant
-                                        Destination.Activity -> Icons.AutoMirrored.Filled.DirectionsRun
-                                        Destination.Statistics -> Icons.Default.BarChart
-                                        Destination.Personal -> Icons.Default.Person
-                                        else -> Icons.Default.Home
-                                    },
+                                    imageVector = item.icon,
                                     contentDescription = null
                                 )
                             },
                             label = {
                                 Text(
-                                    text = stringResource(labelRes)
+                                    text = stringResource(item.labelRes)
                                 )
                             }
                         )
@@ -244,8 +276,11 @@ private fun featureTitleRes(route: String?): Int? {
 private fun suggestedMealType(
     hour: Int = LocalTime.now().hour
 ): MealType = when (hour) {
-    in 5..10 -> MealType.BREAKFAST
-    in 11..14 -> MealType.LUNCH
-    in 17..21 -> MealType.DINNER
+    in BREAKFAST_START_HOUR..BREAKFAST_END_HOUR ->
+        MealType.BREAKFAST
+    in LUNCH_START_HOUR..LUNCH_END_HOUR ->
+        MealType.LUNCH
+    in DINNER_START_HOUR..DINNER_END_HOUR ->
+        MealType.DINNER
     else -> MealType.SNACK
 }

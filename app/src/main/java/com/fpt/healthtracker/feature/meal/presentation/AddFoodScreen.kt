@@ -1,6 +1,5 @@
 package com.fpt.healthtracker.feature.meal.presentation
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -8,39 +7,31 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -49,15 +40,13 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fpt.healthtracker.core.util.formatQuantity
 import com.fpt.healthtracker.R
-import com.fpt.healthtracker.feature.meal.domain.model.Food
-import java.time.format.DateTimeFormatter
-import java.util.Locale
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerButton
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerSelectableListItem
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerTextField
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerTopBar
+import com.fpt.healthtracker.core.util.formatLocalizedDate
+import java.time.format.FormatStyle
 import kotlin.math.roundToInt
-
-private val addFoodDateFormatter = DateTimeFormatter.ofPattern(
-    "dd/MM/yyyy",
-    Locale.forLanguageTag("vi-VN")
-)
 
 @Composable
 fun AddFoodScreenRoute(
@@ -82,46 +71,33 @@ fun AddFoodScreenRoute(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddFoodScreen(
     state: AddFoodUiState,
     onEvent: (AddFoodUiEvent) -> Unit,
     onBack: () -> Unit
 ) {
+    val locale = LocalConfiguration.current.locales[0]
+    val subtitle = state.mealType?.let { mealType ->
+        val mealName = stringResource(mealType.labelRes())
+        state.selectedDate?.let { date ->
+            stringResource(
+                R.string.meal_and_date,
+                mealName,
+                date.formatLocalizedDate(
+                    locale = locale,
+                    style = FormatStyle.MEDIUM
+                )
+            )
+        } ?: mealName
+    }
+
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(text = stringResource(R.string.add_food))
-                        state.mealType?.let { mealType ->
-                            val mealName = stringResource(mealType.labelRes())
-                            val date = state.selectedDate
-                            Text(
-                                text = if (date == null) {
-                                    mealName
-                                } else {
-                                    stringResource(
-                                        R.string.meal_and_date,
-                                        mealName,
-                                        date.format(addFoodDateFormatter)
-                                    )
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back)
-                        )
-                    }
-                }
+            HealthTrackerTopBar(
+                title = stringResource(R.string.add_food),
+                subtitle = subtitle,
+                onBack = onBack
             )
         }
     ) { innerPadding ->
@@ -130,7 +106,7 @@ fun AddFoodScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            OutlinedTextField(
+            HealthTrackerTextField(
                 value = state.query,
                 onValueChange = {
                     onEvent(AddFoodUiEvent.QueryChanged(it))
@@ -138,9 +114,8 @@ fun AddFoodScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
-                label = { Text(stringResource(R.string.search_food)) },
-                placeholder = { Text(stringResource(R.string.search_food_hint)) },
-                singleLine = true,
+                label = stringResource(R.string.search_food),
+                placeholder = stringResource(R.string.search_food_hint),
                 trailingIcon = {
                     Icon(
                         imageVector = Icons.Default.Search,
@@ -201,9 +176,22 @@ fun AddFoodScreen(
                         items = state.foods,
                         key = { it.id }
                     ) { food ->
-                        FoodSearchResult(
-                            food = food,
+                        HealthTrackerSelectableListItem(
+                            title = food.name,
+                            subtitle = stringResource(
+                                R.string.serving_quantity,
+                                formatQuantity(food.servingSize),
+                                food.servingUnit
+                            ),
+                            trailingText = stringResource(
+                                R.string.calories,
+                                food.caloriesPerServing.roundToInt()
+                            ),
                             selected = state.selectedFood?.id == food.id,
+                            selectedContentDescription = stringResource(
+                                R.string.item_selected
+                            ),
+                            titleFontWeight = FontWeight.Medium,
                             onClick = {
                                 onEvent(AddFoodUiEvent.FoodSelected(food))
                             }
@@ -230,66 +218,6 @@ fun AddFoodScreen(
             state = state,
             onEvent = onEvent
         )
-    }
-}
-
-@Composable
-private fun FoodSearchResult(
-    food: Food,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    val containerColor = if (selected) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        MaterialTheme.colorScheme.surface
-    }
-
-    Surface(
-        color = containerColor,
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-    ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    text = food.name,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium
-                )
-                Text(
-                    text = stringResource(
-                        R.string.serving_quantity,
-                        formatQuantity(food.servingSize),
-                        food.servingUnit
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            Text(
-                text = stringResource(R.string.calories, food.caloriesPerServing.roundToInt()),
-                style = MaterialTheme.typography.labelLarge
-            )
-
-            if (selected) {
-                Spacer(modifier = Modifier.width(8.dp))
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = stringResource(R.string.selected),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
     }
 }
 
@@ -321,16 +249,13 @@ private fun SelectedFoodPanel(
                     style = MaterialTheme.typography.titleMedium
                 )
 
-                OutlinedTextField(
+                HealthTrackerTextField(
                     value = state.quantity,
                     onValueChange = onQuantityChanged,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.quantity)) },
-                    suffix = { Text(selectedFood.servingUnit) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Decimal
-                    )
+                    label = stringResource(R.string.quantity),
+                    suffix = selectedFood.servingUnit,
+                    keyboardType = KeyboardType.Decimal
                 )
 
                 state.estimatedCalories?.let { calories ->
@@ -350,20 +275,14 @@ private fun SelectedFoodPanel(
                 )
             }
 
-            Button(
+            HealthTrackerButton(
+                text = stringResource(R.string.add_to_diary),
                 onClick = onAddClicked,
                 enabled = selectedFood != null && !state.isSaving,
+                loading =
+                    state.isSaving && !state.showCustomFoodDialog,
                 modifier = Modifier.fillMaxWidth()
-            ) {
-                if (state.isSaving && !state.showCustomFoodDialog) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                }
-                Text(text = stringResource(R.string.add_to_diary))
-            }
+            )
         }
     }
 }
@@ -384,54 +303,50 @@ private fun CustomFoodDialog(
             Column(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedTextField(
+                HealthTrackerTextField(
                     value = state.customFoodName,
                     onValueChange = {
                         onEvent(AddFoodUiEvent.CustomFoodNameChanged(it))
                     },
-                    label = { Text(stringResource(R.string.food_name)) },
-                    singleLine = true
+                    label = stringResource(R.string.food_name)
                 )
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OutlinedTextField(
+                    HealthTrackerTextField(
                         value = state.customServingSize,
                         onValueChange = {
                             onEvent(AddFoodUiEvent.CustomServingSizeChanged(it))
                         },
                         modifier = Modifier.weight(1f),
-                        label = { Text(stringResource(R.string.serving_size)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Decimal
-                        )
+                        label = stringResource(R.string.serving_size),
+                        keyboardType = KeyboardType.Decimal
                     )
 
-                    OutlinedTextField(
+                    HealthTrackerTextField(
                         value = state.customServingUnit,
                         onValueChange = {
                             onEvent(AddFoodUiEvent.CustomServingUnitChanged(it))
                         },
                         modifier = Modifier.weight(1f),
-                        label = { Text(stringResource(R.string.serving_unit)) },
-                        placeholder = { Text(stringResource(R.string.serving_unit_hint)) },
-                        singleLine = true
+                        label = stringResource(R.string.serving_unit),
+                        placeholder = stringResource(
+                            R.string.serving_unit_hint
+                        )
                     )
                 }
 
-                OutlinedTextField(
+                HealthTrackerTextField(
                     value = state.customCalories,
                     onValueChange = {
                         onEvent(AddFoodUiEvent.CustomCaloriesChanged(it))
                     },
-                    label = { Text(stringResource(R.string.calories_per_serving)) },
-                    suffix = { Text(stringResource(R.string.unit_kcal)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Decimal
-                    )
+                    label = stringResource(
+                        R.string.calories_per_serving
+                    ),
+                    suffix = stringResource(R.string.unit_kcal),
+                    keyboardType = KeyboardType.Decimal
                 )
 
                 state.errorMessageRes?.let { messageRes ->

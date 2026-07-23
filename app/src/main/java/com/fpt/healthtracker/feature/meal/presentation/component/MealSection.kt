@@ -6,13 +6,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fpt.healthtracker.core.util.formatQuantity
 import com.fpt.healthtracker.R
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerDeletableListItem
 import com.fpt.healthtracker.feature.meal.domain.model.MealEntry
 import kotlin.math.roundToInt
 
@@ -118,52 +115,23 @@ private fun MealEntryItem(
     entry: MealEntry,
     onDelete: () -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                start = 16.dp,
-                top = 12.dp,
-                bottom = 12.dp,
-                end = 4.dp
-            ),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Text(
-                text = entry.food.name,
-                style = MaterialTheme.typography.bodyLarge
-            )
-
-            Text(
-                text = stringResource(
-                    R.string.serving_quantity,
-                    formatQuantity(entry.quantity),
-                    entry.food.servingUnit
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
-        Text(
-            text = stringResource(R.string.calories, entry.totalCalories.roundToInt()),
-            style = MaterialTheme.typography.labelLarge
-        )
-
-        IconButton(
-            onClick = onDelete
-        ) {
-            Icon(
-                imageVector = Icons.Default.Delete,
-                contentDescription = stringResource(R.string.delete_food, entry.food.name),
-                tint = MaterialTheme.colorScheme.error
-            )
-        }
-    }
+    HealthTrackerDeletableListItem(
+        title = entry.food.name,
+        subtitle = stringResource(
+            R.string.serving_quantity,
+            formatQuantity(entry.quantity),
+            entry.food.servingUnit
+        ),
+        trailingText = stringResource(
+            R.string.calories,
+            entry.totalCalories.roundToInt()
+        ),
+        deleteContentDescription = stringResource(
+            R.string.delete_food,
+            entry.food.name
+        ),
+        onDelete = onDelete
+    )
 }
 
 @Preview(

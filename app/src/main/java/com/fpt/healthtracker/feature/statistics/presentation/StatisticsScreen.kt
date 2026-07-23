@@ -1,9 +1,7 @@
 package com.fpt.healthtracker.feature.statistics.presentation
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,27 +13,32 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fpt.healthtracker.R
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerDimens
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerErrorContent
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerLoadingContent
+import com.fpt.healthtracker.core.designsystem.component.HealthTrackerSectionCard
+import com.fpt.healthtracker.core.designsystem.component.screenContentPadding
+import com.fpt.healthtracker.core.util.formatLocalizedDate
 import com.fpt.healthtracker.feature.statistics.domain.model.WeeklyStatistics
 import com.fpt.healthtracker.feature.statistics.presentation.component.CalorieBarChart
 import com.fpt.healthtracker.feature.statistics.presentation.component.CalorieLineChart
-import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import kotlin.math.roundToInt
 
 @Composable
@@ -51,29 +54,32 @@ fun StatisticsScreenRoute(
 fun StatisticsScreen(state: StatisticsUiState) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(
+            HealthTrackerDimens.spacingLarge
+        )
     ) {
         when {
             state.isLoading -> item {
-                Box(
+                HealthTrackerLoadingContent(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(400.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
+                        .padding(
+                            vertical = HealthTrackerDimens
+                                .stateContentVerticalPadding
+                        )
+                )
             }
 
             state.errorMessage != null -> item {
-                Text(
-                    text = state.errorMessage,
-                    color = MaterialTheme.colorScheme.error,
-                    textAlign = TextAlign.Center,
+                HealthTrackerErrorContent(
+                    message = state.errorMessage,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 48.dp)
+                        .padding(
+                            vertical = HealthTrackerDimens
+                                .stateContentVerticalPadding
+                        )
                 )
             }
 
@@ -82,8 +88,11 @@ fun StatisticsScreen(state: StatisticsUiState) {
                     WeekSummary(statistics = state.statistics)
                 }
                 item {
-                    ChartCard(
-                        title = stringResource(R.string.statistics_bar_chart_title)
+                    HealthTrackerSectionCard(
+                        title = stringResource(
+                            R.string.statistics_bar_chart_title
+                        ),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         CalorieBarChart(
                             data = state.statistics.dailyStatistics,
@@ -92,8 +101,11 @@ fun StatisticsScreen(state: StatisticsUiState) {
                     }
                 }
                 item {
-                    ChartCard(
-                        title = stringResource(R.string.statistics_line_chart_title)
+                    HealthTrackerSectionCard(
+                        title = stringResource(
+                            R.string.statistics_line_chart_title
+                        ),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         CalorieLineChart(
                             data = state.statistics.dailyStatistics,
@@ -108,7 +120,7 @@ fun StatisticsScreen(state: StatisticsUiState) {
 
 @Composable
 private fun WeekSummary(statistics: WeeklyStatistics) {
-    val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+    val locale = LocalConfiguration.current.locales[0]
     val firstDate = statistics.dailyStatistics.firstOrNull()?.date
     val lastDate = statistics.dailyStatistics.lastOrNull()?.date
 
@@ -120,8 +132,21 @@ private fun WeekSummary(statistics: WeeklyStatistics) {
         )
 
         if (firstDate != null && lastDate != null) {
+            val formattedRange = remember(firstDate, lastDate, locale) {
+                firstDate.formatLocalizedDate(
+                    locale = locale,
+                    style = FormatStyle.MEDIUM
+                ) to lastDate.formatLocalizedDate(
+                    locale = locale,
+                    style = FormatStyle.MEDIUM
+                )
+            }
             Text(
-                text = "${firstDate.format(dateFormatter)} - ${lastDate.format(dateFormatter)}",
+                text = stringResource(
+                    R.string.date_range,
+                    formattedRange.first,
+                    formattedRange.second
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -179,26 +204,6 @@ private fun AverageCard(
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
-        }
-    }
-}
-
-@Composable
-private fun ChartCard(
-    title: String,
-    content: @Composable () -> Unit
-) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            content()
         }
     }
 }
