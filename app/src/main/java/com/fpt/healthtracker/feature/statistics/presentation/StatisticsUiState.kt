@@ -1,9 +1,10 @@
 package com.fpt.healthtracker.feature.statistics.presentation
 
+import androidx.annotation.StringRes
 import com.fpt.healthtracker.feature.statistics.domain.model.WeeklyStatistics
 
 data class StatisticsUiState(
     val statistics: WeeklyStatistics? = null,
     val isLoading: Boolean = true,
-    val errorMessage: String? = null
+    @param:StringRes val errorMessageRes: Int? = null
 )

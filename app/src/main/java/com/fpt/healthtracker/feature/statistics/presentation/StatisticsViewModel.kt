@@ -2,6 +2,7 @@ package com.fpt.healthtracker.feature.statistics.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fpt.healthtracker.R
 import com.fpt.healthtracker.feature.statistics.domain.usecase.GetWeeklyStatisticsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,7 +29,7 @@ class StatisticsViewModel @Inject constructor(
             emit(
                 StatisticsUiState(
                     isLoading = false,
-                    errorMessage = "Không thể tải dữ liệu thống kê"
+                    errorMessageRes = R.string.statistics_load_error
                 )
             )
         }

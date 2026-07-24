@@ -40,8 +40,38 @@ class ValidateUserProfileUseCaseTest {
             validate(validProfile().copy(heightCm = 49.9), today)
         )
         assertEquals(
+            ProfileValidationError.INVALID_HEIGHT,
+            validate(validProfile().copy(heightCm = 250.1), today)
+        )
+        assertEquals(
+            ProfileValidationError.INVALID_WEIGHT,
+            validate(validProfile().copy(weightKg = 9.9), today)
+        )
+        assertEquals(
             ProfileValidationError.INVALID_WEIGHT,
             validate(validProfile().copy(weightKg = 500.1), today)
+        )
+    }
+
+    @Test
+    fun invoke_acceptsMeasurementBoundaryValues() {
+        assertNull(
+            validate(
+                validProfile().copy(
+                    heightCm = 50.0,
+                    weightKg = 10.0
+                ),
+                today
+            )
+        )
+        assertNull(
+            validate(
+                validProfile().copy(
+                    heightCm = 250.0,
+                    weightKg = 500.0
+                ),
+                today
+            )
         )
     }
 

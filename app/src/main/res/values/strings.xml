@@ -35,6 +35,9 @@
     <string name="statistics_bar_chart_title">Calo nạp vào 7 ngày gần nhất</string>
     <string name="statistics_line_chart_title">Xu hướng calo theo tuần</string>
     <string name="statistics_chart_maximum">Tối đa %1$s kcal</string>
+    <string name="statistics_legend_consumed">Nạp vào</string>
+    <string name="statistics_legend_burned">Tiêu thụ</string>
+    <string name="statistics_load_error">Không thể tải dữ liệu thống kê</string>
     <string name="date_range">%1$s – %2$s</string>
 
     <string name="onboarding_title">Thiết lập hồ sơ sức khỏe</string>

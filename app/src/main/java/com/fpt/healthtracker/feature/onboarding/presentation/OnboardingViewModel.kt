@@ -3,8 +3,12 @@ package com.fpt.healthtracker.feature.onboarding.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fpt.healthtracker.R
+import com.fpt.healthtracker.feature.profile.domain.model.ActivityLevel
 import com.fpt.healthtracker.feature.profile.domain.model.UserProfile
+import com.fpt.healthtracker.feature.profile.domain.model.WeightGoal
+import com.fpt.healthtracker.feature.profile.domain.usecase.ProfileValidationError
 import com.fpt.healthtracker.feature.profile.domain.usecase.SaveUserProfileUseCase
+import com.fpt.healthtracker.feature.profile.domain.usecase.ValidateUserProfileUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +23,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class OnboardingViewModel @Inject constructor(
-    private val saveUserProfile: SaveUserProfileUseCase
+    private val saveUserProfile: SaveUserProfileUseCase,
+    private val validateUserProfile: ValidateUserProfileUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(OnboardingUiState())
@@ -75,31 +80,10 @@ class OnboardingViewModel @Inject constructor(
     }
 
     private fun continueToActivityAndGoal() {
-        val state = _uiState.value
-
-        val birthDate = parseBirthDate(state.birthDate)
-        val height = state.height.toDoubleOrNull()
-        val weight = state.weight.toDoubleOrNull()
-
-        val isInvalid =
-            state.fullName.isBlank() ||
-                    birthDate == null ||
-                    birthDate.isAfter(LocalDate.now()) ||
-                    state.gender == null ||
-                    height == null ||
-                    height <= 0 ||
-                    weight == null ||
-                    weight <= 0
-
-        if (isInvalid) {
-            update {
-                copy(
-                    errorMessageRes =
-                        R.string.error_invalid_profile
-                )
-            }
-            return
-        }
+        validatedProfile(
+            activityLevel = ActivityLevel.SEDENTARY,
+            weightGoal = WeightGoal.MAINTAIN_WEIGHT
+        ) ?: return
 
         update {
             copy(
@@ -146,24 +130,10 @@ class OnboardingViewModel @Inject constructor(
             return
         }
 
-        val birthDate =
-            parseBirthDate(state.birthDate) ?: return
-
-        val height =
-            state.height.toDoubleOrNull() ?: return
-
-        val weight =
-            state.weight.toDoubleOrNull() ?: return
-
-        val profile = UserProfile(
-            fullName = state.fullName.trim(),
-            birthDate = birthDate,
-            gender = gender,
-            heightCm = height,
-            weightKg = weight,
+        val profile = validatedProfile(
             activityLevel = activityLevel,
             weightGoal = weightGoal
-        )
+        ) ?: return
 
         viewModelScope.launch {
             update { copy(isSaving = true, errorMessageRes = null) }
@@ -181,6 +151,77 @@ class OnboardingViewModel @Inject constructor(
                     )
                 }
             }
+        }
+    }
+
+    private fun validatedProfile(
+        activityLevel: ActivityLevel,
+        weightGoal: WeightGoal
+    ): UserProfile? {
+        val state = _uiState.value
+        val birthDate = parseBirthDate(state.birthDate)
+        if (birthDate == null) {
+            showError(R.string.settings_error_birth_date)
+            return null
+        }
+
+        val height = state.height.parseDecimal()
+        if (height == null) {
+            showError(R.string.settings_error_height)
+            return null
+        }
+
+        val weight = state.weight.parseDecimal()
+        if (weight == null) {
+            showError(R.string.settings_error_weight)
+            return null
+        }
+
+        val gender = state.gender
+        if (gender == null) {
+            showError(R.string.error_invalid_profile)
+            return null
+        }
+
+        val profile = UserProfile(
+            fullName = state.fullName.trim(),
+            birthDate = birthDate,
+            gender = gender,
+            heightCm = height,
+            weightKg = weight,
+            activityLevel = activityLevel,
+            weightGoal = weightGoal
+        )
+
+        val validationError = validateUserProfile(profile)
+        if (validationError != null) {
+            showError(validationError.toMessageRes())
+            return null
+        }
+
+        return profile
+    }
+
+    private fun showError(messageRes: Int) {
+        update { copy(errorMessageRes = messageRes) }
+    }
+
+    private fun String.parseDecimal(): Double? {
+        return trim()
+            .replace(',', '.')
+            .toDoubleOrNull()
+    }
+
+    private fun ProfileValidationError.toMessageRes(): Int {
+        return when (this) {
+            ProfileValidationError.INVALID_NAME ->
+                R.string.settings_error_name
+            ProfileValidationError.INVALID_BIRTH_DATE ->
+                R.string.settings_error_birth_date
+            ProfileValidationError.INVALID_HEIGHT ->
+                R.string.settings_error_height
+            ProfileValidationError.INVALID_WEIGHT ->
+                R.string.settings_error_weight
         }
     }
 }

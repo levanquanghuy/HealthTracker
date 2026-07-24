@@ -71,9 +71,9 @@ fun StatisticsScreen(state: StatisticsUiState) {
                 )
             }
 
-            state.errorMessage != null -> item {
+            state.errorMessageRes != null -> item {
                 HealthTrackerErrorContent(
-                    message = state.errorMessage,
+                    message = stringResource(state.errorMessageRes),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(

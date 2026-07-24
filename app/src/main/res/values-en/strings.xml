@@ -37,6 +37,9 @@
     <string name="statistics_bar_chart_title">Calories consumed over 7 days</string>
     <string name="statistics_line_chart_title">Weekly calorie trend</string>
     <string name="statistics_chart_maximum">Maximum %1$s kcal</string>
+    <string name="statistics_legend_consumed">Consumed</string>
+    <string name="statistics_legend_burned">Burned</string>
+    <string name="statistics_load_error">Unable to load statistics</string>
     <string name="date_range">%1$s – %2$s</string>
 
     <string name="onboarding_title">Set up your health profile</string>

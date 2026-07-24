@@ -21,7 +21,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.fpt.healthtracker.R
 import com.fpt.healthtracker.feature.statistics.domain.model.DailyCalorieStatistic
 import kotlin.math.max
 
@@ -45,9 +47,15 @@ fun CalorieLineChart(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center
         ) {
-            ChartLegend(color = consumedColor, label = "Nạp vào")
+            ChartLegend(
+                color = consumedColor,
+                label = stringResource(R.string.statistics_legend_consumed)
+            )
             Spacer(modifier = Modifier.size(20.dp))
-            ChartLegend(color = burnedColor, label = "Tiêu thụ")
+            ChartLegend(
+                color = burnedColor,
+                label = stringResource(R.string.statistics_legend_burned)
+            )
         }
 
         Spacer(modifier = Modifier.height(12.dp))
